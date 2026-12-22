@@ -41,7 +41,7 @@ export default function Footer() {
           <Link
             to="/"
             aria-label="Skyron Technologies LLC-SPC — Home"
-            className="inline-flex h-[92px] w-[170px] items-center justify-center rounded-2xl bg-white p-3 shadow-sm sm:h-[104px] sm:w-[205px] lg:h-[110px] lg:w-[230px]"
+            className="inline-flex h-[70px] w-[110px] items-center justify-center rounded-2xl bg-white p-3 shadow-sm sm:h-[80px] sm:w-[140px] lg:h-[90px] lg:w-[160px]"
           >
             <img
               src="/logo-transparent.png"
