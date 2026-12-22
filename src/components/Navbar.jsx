@@ -75,7 +75,7 @@ export default function Navbar() {
         className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8"
         aria-label="Main navigation"
       >
-        <Brand imgClassName="w-[168px] sm:w-[200px] lg:w-[220px]" />
+        <Brand src="/logo-navbar.png" imgClassName="w-[168px] sm:w-[200px] lg:w-[220px]" />
 
         <ul className="hidden items-center gap-2 lg:flex">
           {links.map((link) => (

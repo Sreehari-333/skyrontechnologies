@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 
-export default function Brand({ className = '', imgClassName = 'w-[180px]' }) {
+export default function Brand({ className = '', imgClassName = 'w-[180px]', src = '/logo-transparent.png' }) {
   return (
     <Link
       to="/"
@@ -8,7 +8,7 @@ export default function Brand({ className = '', imgClassName = 'w-[180px]' }) {
       aria-label="Skyron Technologies LLC-SPC — Home"
     >
       <img
-        src="/logo-transparent.png"
+        src={src}
         alt="Skyron Technologies LLC-SPC logo"
         className={`h-auto max-w-full object-contain ${imgClassName}`}
         width={774}
