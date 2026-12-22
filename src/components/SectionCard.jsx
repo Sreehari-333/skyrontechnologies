@@ -1,4 +1,6 @@
-import Reveal from './Reveal'
+import { Link } from 'react-router'
+import { ArrowRight } from 'lucide-react'
+import Reveal from './animations/Reveal'
 
 export default function SectionCard({
   icon: Icon,
@@ -12,27 +14,28 @@ export default function SectionCard({
   return (
     <Reveal
       delay={delay}
-      className={`group flex h-full flex-col rounded-lg border border-slate-200 bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:border-brand-500/40 hover:shadow-xl hover:shadow-navy-950/5 ${className}`}
+      className={`group flex h-full flex-col rounded-xl border border-line bg-ivory/85 p-6 shadow-sm transition-[border-color,box-shadow,background-color] duration-300 hover:-translate-y-1 hover:border-mint/70 hover:bg-ivory hover:shadow-xl hover:shadow-forest/10 ${className}`}
     >
       {Icon && (
-        <span className="mb-5 inline-flex h-12 w-12 items-center justify-center rounded-md bg-navy-950 text-cyan-400 transition-colors duration-300 group-hover:bg-brand-500 group-hover:text-white">
-          <Icon className="h-6 w-6" strokeWidth={1.75} aria-hidden="true" />
+        <span className="mb-5 inline-flex h-11 w-11 items-center justify-center rounded-lg bg-forest text-mint transition-colors duration-300 group-hover:bg-mint group-hover:text-forest">
+          <Icon className="h-5.5 w-5.5" strokeWidth={1.5} aria-hidden="true" />
         </span>
       )}
-      <h3 className="text-lg font-bold text-navy-950">{title}</h3>
+      <h3 className="font-display text-xl font-medium text-forest">{title}</h3>
       {description && (
         <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">{description}</p>
       )}
       {href && (
-        <a
-          href={href}
-          className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-600 transition-colors hover:text-brand-500"
+        <Link
+          to={href}
+          className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-forest transition-colors hover:text-forest/70"
         >
           {linkLabel}
-          <span aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1">
-            &rarr;
-          </span>
-        </a>
+          <ArrowRight
+            className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
+            aria-hidden="true"
+          />
+        </Link>
       )}
     </Reveal>
   )

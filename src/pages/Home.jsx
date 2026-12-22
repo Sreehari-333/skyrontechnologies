@@ -10,11 +10,17 @@ import {
   Users,
   Wrench,
 } from 'lucide-react'
+import { motion, useReducedMotion } from 'motion/react'
 import Button from '../components/Button'
-import Reveal from '../components/Reveal'
+import FadeIn from '../components/animations/FadeIn'
+import ImageReveal from '../components/animations/ImageReveal'
+import Reveal from '../components/animations/Reveal'
+import StaggerContainer from '../components/animations/StaggerContainer'
+import StaggerItem from '../components/animations/StaggerItem'
 import SectionHeading from '../components/SectionHeading'
 import SectionCard from '../components/SectionCard'
 import { services } from '../data/services'
+import { easing } from '../animations/variants'
 
 const heroImages = [
   {
@@ -76,7 +82,7 @@ const whyChoose = [
     icon: Wrench,
     title: 'Reliable After-Sales Support',
     description:
-      'Long-term partnerships don\u2019t end at handover — our technical team remains available for maintenance and support.',
+      'Long-term partnerships don’t end at handover — our technical team remains available for maintenance and support.',
   },
 ]
 
@@ -87,13 +93,15 @@ const vision =
 
 export default function Home() {
   const [currentImageIndex, setCurrentImageIndex] = useState(0)
+  const reduceMotion = useReducedMotion()
 
   useEffect(() => {
+    if (reduceMotion) return undefined
+
     const interval = setInterval(() => {
       setCurrentImageIndex((prev) => (prev + 1) % heroImages.length)
-    }, 5000)
+    }, 6000)
 
-    // Pause when tab is hidden
     const handleVisibilityChange = () => {
       if (document.hidden) {
         clearInterval(interval)
@@ -106,7 +114,7 @@ export default function Home() {
       clearInterval(interval)
       document.removeEventListener('visibilitychange', handleVisibilityChange)
     }
-  }, [])
+  }, [reduceMotion])
 
   const goToSlide = (index) => {
     if (index !== currentImageIndex) {
@@ -117,134 +125,96 @@ export default function Home() {
   return (
     <>
       {/* 1. Hero */}
-      <section className="relative min-h-screen overflow-hidden bg-navy-950">
+      <section className="relative min-h-screen overflow-hidden bg-pine">
         {/* Background slideshow */}
         <div className="absolute inset-0" aria-hidden="true">
-          {heroImages.map((image, index) => (
-            <div
-              key={image.src}
-              className={`absolute inset-0 animate-hero-crossfade ${
-                index === currentImageIndex ? 'opacity-100' : 'opacity-0'
-              } transition-opacity duration-[1500ms] ease-in-out`}
-            >
-              <img
-                src={image.src}
-                alt={image.alt}
-                className="h-full w-full animate-hero-zoom object-cover"
-                style={{ objectPosition: 'center' }}
-                fetchPriority={index === 0 ? 'high' : 'auto'}
-              />
-            </div>
-          ))}
-          {/* Dark navy overlay */}
-          <div className="absolute inset-0 bg-navy-950/60" />
-          {/* Subtle blue gradient overlay */}
-          <div className="absolute inset-0 bg-gradient-to-r from-navy-950/80 via-navy-950/40 to-navy-950/60" />
+          {heroImages.map((image, index) => {
+            const active = index === currentImageIndex
+            return (
+              <motion.div
+                key={image.src}
+                className="absolute inset-0"
+                initial={{ opacity: 0, scale: reduceMotion ? 1 : 1.04 }}
+                animate={
+                  reduceMotion
+                    ? { opacity: active ? 1 : 0 }
+                    : { opacity: active ? 1 : 0, scale: active ? 1 : 1.04 }
+                }
+                transition={{ duration: 1.1, ease: easing }}
+              >
+                <img
+                  src={image.src}
+                  alt={image.alt}
+                  className="h-full w-full object-cover"
+                  style={{ objectPosition: 'center' }}
+                  fetchPriority={index === 0 ? 'high' : 'auto'}
+                />
+              </motion.div>
+            )
+          })}
+          {/* Deep pine overlay */}
+          <div className="absolute inset-0 bg-pine/75" />
+          <div className="absolute inset-0 bg-gradient-to-r from-pine via-pine/70 to-forest/30" />
+          {/* Ambient forest glow */}
+          <div
+            className="absolute inset-0"
+            style={{
+              backgroundImage:
+                'radial-gradient(ellipse 70% 55% at 30% 45%, rgba(183,217,162,0.14), transparent 65%), radial-gradient(ellipse 50% 40% at 85% 20%, rgba(24,61,43,0.35), transparent 60%)',
+            }}
+          />
+          {/* Fine grid */}
+          <div
+            className="absolute inset-0 opacity-[0.08]"
+            style={{
+              backgroundImage:
+                'linear-gradient(rgba(185,217,162,0.35) 1px, transparent 1px), linear-gradient(90deg, rgba(185,217,162,0.35) 1px, transparent 1px)',
+              backgroundSize: '64px 64px',
+            }}
+          />
         </div>
 
-        {/* Animated background effects */}
-        <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
-          {/* Glowing gradients */}
-          <div className="absolute -top-1/2 -left-1/2 h-full w-full animate-glow-drift bg-gradient-to-br from-brand-500/20 via-cyan-400/10 to-transparent blur-3xl" />
-          <div className="absolute -bottom-1/2 -right-1/2 h-full w-full animate-glow-drift bg-gradient-to-tl from-cyan-400/15 via-brand-500/10 to-transparent blur-3xl" style={{ animationDelay: '-10s' }} />
-          <div className="absolute top-1/2 left-1/2 h-96 w-96 -translate-x-1/2 -translate-y-1/2 animate-ambient-glow rounded-full bg-brand-500/10 blur-3xl" />
-
-          {/* Floating particles */}
-          <div className="absolute top-1/4 left-1/4 h-2 w-2 animate-particle-float rounded-full bg-cyan-400/60 blur-sm" style={{ animationDelay: '-3s' }} />
-          <div className="absolute top-1/3 right-1/3 h-1.5 w-1.5 animate-particle-float rounded-full bg-brand-400/50 blur-sm" style={{ animationDelay: '-7s' }} />
-          <div className="absolute bottom-1/4 left-1/3 h-2 w-2 animate-particle-float rounded-full bg-cyan-300/40 blur-sm" style={{ animationDelay: '-11s' }} />
-          <div className="absolute top-2/3 right-1/4 h-1 w-1 animate-particle-float rounded-full bg-brand-500/60 blur-sm" style={{ animationDelay: '-5s' }} />
-
-          {/* Network lines */}
-          <svg className="absolute inset-0 h-full w-full opacity-30" aria-hidden="true">
-            <defs>
-              <linearGradient id="lineGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#00C9E8" stopOpacity="0.6" />
-                <stop offset="100%" stopColor="#168BFF" stopOpacity="0.3" />
-              </linearGradient>
-            </defs>
-            <path
-              d="M 20% 30% Q 40% 20% 60% 35% T 80% 25%"
-              stroke="url(#lineGradient)"
-              strokeWidth="1"
-              fill="none"
-              className="animate-network-line"
-              strokeDasharray="4 4"
-            />
-            <path
-              d="M 15% 70% Q 35% 60% 55% 75% T 85% 65%"
-              stroke="url(#lineGradient)"
-              strokeWidth="1"
-              fill="none"
-              className="animate-network-line"
-              style={{ animationDelay: '-4s' }}
-              strokeDasharray="4 4"
-            />
-            <path
-              d="M 25% 50% Q 45% 40% 65% 55% T 90% 45%"
-              stroke="url(#lineGradient)"
-              strokeWidth="1"
-              fill="none"
-              className="animate-network-line"
-              style={{ animationDelay: '-6s' }}
-              strokeDasharray="4 4"
-            />
-          </svg>
-        </div>
-
-        {/* Existing grid pattern */}
-        <div
-          className="absolute inset-0 opacity-[0.15]"
-          style={{
-            backgroundImage:
-              'linear-gradient(rgba(0,201,232,0.35) 1px, transparent 1px), linear-gradient(90deg, rgba(0,201,232,0.35) 1px, transparent 1px)',
-            backgroundSize: '56px 56px',
-          }}
-          aria-hidden="true"
-        />
         <div className="relative mx-auto flex min-h-screen max-w-7xl flex-col justify-center px-4 py-20 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
-            <Reveal>
-              <span className="inline-flex items-center gap-2 rounded-full bg-white/5 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-cyan-400 ring-1 ring-white/15">
+            <FadeIn delay={0}>
+              <span className="inline-flex items-center gap-2 rounded-full border border-mint/30 bg-mint/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-mint">
                 ELV &amp; IT Systems Integration
               </span>
-            </Reveal>
-            <Reveal delay={100}>
-              <h1 className="mt-6 text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl">
+            </FadeIn>
+            <FadeIn delay={120} className="mt-6">
+              <h1 className="font-display text-5xl font-medium leading-[1.08] tracking-tight text-ivory sm:text-6xl lg:text-7xl">
                 Beyond Technology.
                 <br />
-                <span className="bg-gradient-to-r from-cyan-400 to-brand-400 bg-clip-text text-transparent">
-                  Beyond Expectations.
-                </span>
+                <span className="text-mint">Beyond Expectations.</span>
               </h1>
-            </Reveal>
-            <Reveal delay={200}>
-              <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-300">
+            </FadeIn>
+            <FadeIn delay={240} className="mt-6 max-w-xl">
+              <p className="text-lg leading-relaxed text-mist/85">
                 Engineering intelligent connections and delivering integrated technology solutions
                 for smarter, safer and more connected environments.
               </p>
-            </Reveal>
-            <Reveal delay={300} className="mt-8 flex flex-wrap gap-4">
-              <Button to="/solutions" variant="light">
+            </FadeIn>
+            <FadeIn delay={360} className="mt-9 flex flex-wrap gap-4">
+              <Button to="/solutions" variant="primary">
                 Explore Our Solutions
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Button>
               <Button to="/contact" variant="secondary">
                 Contact Us
               </Button>
-            </Reveal>
+            </FadeIn>
           </div>
 
           {/* Slide indicators */}
-          <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex gap-2">
+          <div className="absolute bottom-8 left-1/2 flex -translate-x-1/2 gap-2">
             {heroImages.map((image, index) => (
               <button
                 key={image.src}
                 onClick={() => goToSlide(index)}
-                className={`h-2 rounded-full transition-all duration-300 ${
+                className={`h-1.5 rounded-full transition-all duration-300 ${
                   index === currentImageIndex
-                    ? 'w-8 bg-cyan-400'
-                    : 'w-2 bg-white/40 hover:bg-white/60'
+                    ? 'w-8 bg-mint'
+                    : 'w-2 bg-ivory/30 hover:bg-ivory/60'
                 }`}
                 aria-label={`Go to slide ${index + 1}`}
               />
@@ -254,11 +224,11 @@ export default function Home() {
       </section>
 
       {/* 2. About preview */}
-      <section className="bg-surface">
+      <section className="bg-ivory">
         <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-20 sm:px-6 lg:grid-cols-2 lg:px-8">
-          <Reveal className="order-2 lg:order-1">
+          <ImageReveal className="order-2 lg:order-1">
             <div className="relative">
-              <div className="overflow-hidden rounded-lg shadow-xl">
+              <div className="overflow-hidden rounded-xl border border-line bg-white shadow-xl shadow-forest/10">
                 <img
                   src={aboutImage}
                   alt="Electronic circuit board representing integrated technology"
@@ -268,9 +238,9 @@ export default function Home() {
                   loading="lazy"
                 />
               </div>
-              <div className="absolute -right-4 -top-4 h-24 w-24 rounded-md bg-cyan-400/20 ring-1 ring-cyan-400/40" aria-hidden="true" />
+              <div className="absolute -right-4 -top-4 h-24 w-24 rounded-md border border-mint/50 bg-mist" aria-hidden="true" />
             </div>
-          </Reveal>
+          </ImageReveal>
           <div className="order-1 lg:order-2">
             <SectionHeading
               align="left"
@@ -294,8 +264,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 3. Services overview */}
-      <section className="bg-white">
+      {/* 3. Expertise overview */}
+      <section className="bg-mist">
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
           <SectionHeading
             eyebrow="What We Do"
@@ -309,7 +279,7 @@ export default function Home() {
                 icon={service.icon}
                 title={service.title}
                 description={service.shortDescription}
-                href="/services"
+                href="/solutions"
                 linkLabel="Explore More"
                 delay={(i % 3) * 100}
               />
@@ -319,70 +289,69 @@ export default function Home() {
       </section>
 
       {/* 4. Why choose us */}
-      <section className="bg-navy-950">
+      <section className="bg-ivory">
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
           <SectionHeading
-            dark
             eyebrow="Why Skyron"
             title="Why Partner With Skyron Technologies LLC-SPC?"
             subtitle="We don't just install technology — we engineer connections that create measurable value for your organization."
           />
-          <div className="mt-14 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-            {whyChoose.map(({ icon: Icon, title, description }, i) => (
-              <Reveal key={title} delay={(i % 3) * 100} className="flex gap-4">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-white/5 ring-1 ring-white/10">
-                  <Icon className="h-5.5 w-5.5 text-cyan-400" strokeWidth={1.75} aria-hidden="true" />
+          <StaggerContainer className="mt-14 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+            {whyChoose.map(({ icon: Icon, title, description }) => (
+              <StaggerItem key={title} className="flex gap-4">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-mint/40 bg-forest text-mint">
+                  <Icon className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
                 </span>
                 <div>
-                  <h3 className="font-bold text-white">{title}</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-slate-400">{description}</p>
+                  <h3 className="font-display font-medium text-forest">{title}</h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-muted">{description}</p>
                 </div>
-              </Reveal>
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerContainer>
         </div>
       </section>
 
       {/* 5. Mission & Vision */}
-      <section className="bg-surface">
+      <section className="bg-forest">
         <div className="mx-auto grid max-w-7xl gap-8 px-4 py-20 sm:px-6 md:grid-cols-2 lg:px-8">
-          <Reveal className="rounded-lg border border-slate-200 bg-white p-8 sm:p-10">
-            <span className="inline-flex h-12 w-12 items-center justify-center rounded-md bg-navy-950 text-cyan-400">
-              <Crosshair className="h-6 w-6" strokeWidth={1.75} aria-hidden="true" />
+          <Reveal className="rounded-xl border border-mint/20 bg-ivory/10 p-8 shadow-sm backdrop-blur-sm sm:p-10">
+            <span className="inline-flex h-12 w-12 items-center justify-center rounded-lg bg-mint text-forest">
+              <Crosshair className="h-6 w-6" strokeWidth={1.5} aria-hidden="true" />
             </span>
-            <h3 className="mt-6 text-2xl font-bold text-navy-950">Our Mission</h3>
-            <p className="mt-3 leading-relaxed text-muted">{mission}</p>
+            <h3 className="mt-6 font-display text-2xl font-medium text-ivory">Our Mission</h3>
+            <p className="mt-3 leading-relaxed text-mist/85">{mission}</p>
           </Reveal>
-          <Reveal delay={150} className="rounded-lg border border-slate-200 bg-white p-8 sm:p-10">
-            <span className="inline-flex h-12 w-12 items-center justify-center rounded-md bg-brand-500 text-white">
-              <Eye className="h-6 w-6" strokeWidth={1.75} aria-hidden="true" />
+          <Reveal delay={150} className="rounded-xl border border-mint/20 bg-ivory/10 p-8 shadow-sm backdrop-blur-sm sm:p-10">
+            <span className="inline-flex h-12 w-12 items-center justify-center rounded-lg bg-mint text-forest">
+              <Eye className="h-6 w-6" strokeWidth={1.5} aria-hidden="true" />
             </span>
-            <h3 className="mt-6 text-2xl font-bold text-navy-950">Our Vision</h3>
-            <p className="mt-3 leading-relaxed text-muted">{vision}</p>
+            <h3 className="mt-6 font-display text-2xl font-medium text-ivory">Our Vision</h3>
+            <p className="mt-3 leading-relaxed text-mist/85">{vision}</p>
           </Reveal>
         </div>
       </section>
 
       {/* 6. Final CTA */}
-      <section className="relative overflow-hidden bg-navy-950">
+      <section className="relative overflow-hidden bg-pine">
         <div
-          className="absolute inset-0 opacity-20"
+          className="absolute inset-0"
           style={{
             backgroundImage:
-              'radial-gradient(circle at 20% 50%, rgba(0,201,232,0.25), transparent 45%), radial-gradient(circle at 80% 20%, rgba(22,139,255,0.25), transparent 40%)',
+              'radial-gradient(ellipse 60% 50% at 50% 100%, rgba(24,61,43,0.55), transparent 65%)',
           }}
           aria-hidden="true"
         />
         <div className="relative mx-auto max-w-4xl px-4 py-20 text-center sm:px-6 lg:px-8">
           <Reveal>
-            <h2 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+            <h2 className="font-display text-3xl font-medium tracking-tight text-ivory sm:text-4xl">
               Let's Build Smarter Connections.
             </h2>
-            <p className="mx-auto mt-4 max-w-2xl text-lg text-slate-300">
+            <p className="mx-auto mt-4 max-w-2xl text-lg text-mist/85">
               Have a technology project in mind? Let's discuss how Skyron Technologies LLC-SPC can help.
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-4">
-              <Button to="/contact" variant="light">
+              <Button to="/contact" variant="primary">
                 Get in Touch
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Button>

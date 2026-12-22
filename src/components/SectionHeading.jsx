@@ -1,4 +1,4 @@
-import Reveal from './Reveal'
+import Reveal from './animations/Reveal'
 
 export default function SectionHeading({
   eyebrow,
@@ -10,25 +10,39 @@ export default function SectionHeading({
 }) {
   const alignCls = align === 'center' ? 'items-center text-center' : 'items-start text-left'
   return (
-    <Reveal className={`flex max-w-3xl flex-col gap-4 ${alignCls} ${className}`}>
+    <div className={`flex max-w-3xl flex-col gap-4 ${alignCls} ${className}`}>
       {eyebrow && (
-        <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-brand-500">
-          <span className="h-px w-8 bg-cyan-400" aria-hidden="true" />
-          {eyebrow}
+        <Reveal as="span" y={16}>
+          <span
+            className={`inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.25em] ${
+              dark ? 'text-mint' : 'text-forest'
+            }`}
+          >
+            <span className={`h-px w-8 ${dark ? 'bg-mint' : 'bg-mint'}`} aria-hidden="true" />
+            {eyebrow}
+          </span>
+        </Reveal>
+      )}
+      <Reveal as="h2" delay={80} y={24}>
+        <span
+          className={`font-display text-3xl font-medium tracking-tight sm:text-4xl ${
+            dark ? 'text-ivory' : 'text-forest'
+          }`}
+        >
+          {title}
         </span>
-      )}
-      <h2
-        className={`text-3xl font-bold tracking-tight sm:text-4xl ${
-          dark ? 'text-white' : 'text-navy-950'
-        }`}
-      >
-        {title}
-      </h2>
+      </Reveal>
       {subtitle && (
-        <p className={`text-base leading-relaxed sm:text-lg ${dark ? 'text-slate-300' : 'text-muted'}`}>
-          {subtitle}
-        </p>
+        <Reveal as="p" delay={160} y={20}>
+          <span
+            className={`block text-base leading-relaxed sm:text-lg ${
+              dark ? 'text-mist/80' : 'text-muted'
+            }`}
+          >
+            {subtitle}
+          </span>
+        </Reveal>
       )}
-    </Reveal>
+    </div>
   )
 }

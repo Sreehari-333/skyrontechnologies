@@ -1,14 +1,19 @@
 import { Link } from 'react-router'
+import { motion, useReducedMotion } from 'motion/react'
+
+const MotionLink = motion.create(Link)
+const MotionAnchor = motion.a
+const MotionButton = motion.button
 
 const variants = {
   primary:
-    'bg-brand-500 text-white hover:bg-brand-600 shadow-lg shadow-brand-500/25 hover:shadow-brand-500/40 hover:-translate-y-0.5',
+    'bg-mint text-forest font-semibold shadow-lg shadow-forest/15 hover:bg-ivory hover:shadow-forest/25',
   secondary:
-    'bg-white/10 text-white ring-1 ring-white/25 backdrop-blur hover:bg-white/20 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-cyan-400/20',
+    'bg-transparent text-ivory ring-1 ring-mint/40 backdrop-blur-sm hover:bg-mint/10 hover:ring-mint/70',
   outline:
-    'bg-transparent text-navy-900 ring-1 ring-navy-900/20 hover:ring-brand-500 hover:text-brand-600 hover:-translate-y-0.5',
+    'bg-transparent text-charcoal ring-1 ring-forest/25 hover:bg-forest/5 hover:ring-forest/50 hover:text-forest',
   light:
-    'bg-white text-navy-950 hover:bg-cyan-300 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-cyan-400/30',
+    'bg-ivory text-forest hover:bg-mint shadow-lg shadow-forest/15',
 }
 
 export default function Button({
@@ -19,25 +24,33 @@ export default function Button({
   children,
   ...props
 }) {
-  const classes = `inline-flex items-center justify-center gap-2 rounded-md px-6 py-3 text-sm font-semibold tracking-wide transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 ${variants[variant]} ${className}`
+  const reduceMotion = useReducedMotion()
+  const classes = `group inline-flex items-center justify-center gap-2 rounded-md px-6 py-3 text-sm tracking-wide transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest [&>svg]:transition-transform [&>svg]:duration-300 group-hover:[&>svg]:translate-x-1 group-active:[&>svg]:translate-x-1.5 ${variants[variant]} ${className}`
+  const motionProps = reduceMotion
+    ? {}
+    : {
+        whileHover: { y: -2 },
+        whileTap: { y: 0, scale: 0.98 },
+        transition: { duration: 0.22, ease: [0.22, 1, 0.36, 1] },
+      }
 
   if (to) {
     return (
-      <Link to={to} className={classes} {...props}>
+      <MotionLink to={to} className={classes} {...motionProps} {...props}>
         {children}
-      </Link>
+      </MotionLink>
     )
   }
   if (href) {
     return (
-      <a href={href} className={classes} {...props}>
+      <MotionAnchor href={href} className={classes} {...motionProps} {...props}>
         {children}
-      </a>
+      </MotionAnchor>
     )
   }
   return (
-    <button type="button" className={classes} {...props}>
+    <MotionButton type="button" className={classes} {...motionProps} {...props}>
       {children}
-    </button>
+    </MotionButton>
   )
 }

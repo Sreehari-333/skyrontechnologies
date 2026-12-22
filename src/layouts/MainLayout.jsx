@@ -1,13 +1,13 @@
-import { Outlet } from 'react-router'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
+import AnimatedRoutes from '../components/AnimatedRoutes'
 
 export default function MainLayout() {
   return (
-    <div className="flex min-h-screen flex-col bg-white">
+    <div className="flex min-h-screen flex-col bg-ivory text-charcoal">
       <Navbar />
       <main className="flex-1">
-        <Outlet />
+        <AnimatedRoutes />
       </main>
       <Footer />
     </div>
