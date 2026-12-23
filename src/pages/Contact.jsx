@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import Button from '../components/Button'
 import Reveal from '../components/animations/Reveal'
+import WhatsAppIcon from '../components/WhatsAppIcon'
 import { services } from '../data/services'
 
 const initialForm = {
@@ -24,6 +25,8 @@ const initialForm = {
 }
 
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+const FORMSPREE_ENDPOINT = 'https://formspree.io/f/xvkrvbdg'
 
 function validate(form) {
   const errors = {}
@@ -61,10 +64,23 @@ export default function Contact() {
     if (Object.keys(validation).length > 0) return
 
     setStatus('sending')
-    // Simulated submission delay — replace with a real endpoint/form service.
-    await new Promise((resolve) => setTimeout(resolve, 1200))
-    setStatus('success')
-    setForm(initialForm)
+    const serviceLabel =
+      services.find((s) => s.id === form.service)?.title ?? 'Other / Not Sure'
+    try {
+      const response = await fetch(FORMSPREE_ENDPOINT, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({ ...form, service: serviceLabel }),
+      })
+      if (!response.ok) throw new Error('Form submission failed')
+      setStatus('success')
+      setForm(initialForm)
+    } catch {
+      setStatus('error')
+    }
   }
 
   return (
@@ -123,7 +139,12 @@ export default function Contact() {
                 </span>
                 <div>
                   <h3 className="text-sm font-semibold text-charcoal">Email</h3>
-                  <p className="mt-0.5 text-sm text-muted">[Official email address]</p>
+                  <a
+                    href="mailto:info@skyrontech.ae"
+                    className="mt-0.5 inline-block text-sm text-muted transition-colors duration-200 hover:text-forest"
+                  >
+                    info@skyrontech.ae
+                  </a>
                 </div>
               </li>
               <li className="flex items-start gap-4">
@@ -132,7 +153,28 @@ export default function Contact() {
                 </span>
                 <div>
                   <h3 className="text-sm font-semibold text-charcoal">Phone</h3>
-                  <p className="mt-0.5 text-sm text-muted">[Official phone number]</p>
+                  <a
+                    href="tel:+971553948971"
+                    className="mt-0.5 inline-block text-sm text-muted transition-colors duration-200 hover:text-forest"
+                  >
+                    +971 55 394 8971
+                  </a>
+                </div>
+              </li>
+              <li className="flex items-start gap-4">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-mint/40 bg-forest text-mint">
+                  <WhatsAppIcon className="h-5 w-5" />
+                </span>
+                <div>
+                  <h3 className="text-sm font-semibold text-charcoal">WhatsApp</h3>
+                  <a
+                    href="https://wa.me/971553948971"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-0.5 inline-block text-sm text-muted transition-colors duration-200 hover:text-forest"
+                  >
+                    +971 55 394 8971
+                  </a>
                 </div>
               </li>
               <li className="flex items-start gap-4">
@@ -141,7 +183,7 @@ export default function Contact() {
                 </span>
                 <div>
                   <h3 className="text-sm font-semibold text-charcoal">Office</h3>
-                  <p className="mt-0.5 text-sm text-muted">[Office address]</p>
+                  <p className="mt-0.5 text-sm text-muted">Al Danah, Abu Dhabi, UAE</p>
                 </div>
               </li>
               <li className="flex items-start gap-4">
@@ -150,7 +192,8 @@ export default function Contact() {
                 </span>
                 <div>
                   <h3 className="text-sm font-semibold text-charcoal">Business Hours</h3>
-                  <p className="mt-0.5 text-sm text-muted">[Office hours]</p>
+                  <p className="mt-0.5 text-sm text-muted">8:00 AM – 6:00 PM</p>
+                  <p className="mt-0.5 text-sm text-muted">Monday – Saturday · Sunday closed</p>
                 </div>
               </li>
             </ul>
@@ -176,9 +219,8 @@ export default function Contact() {
                   </span>
                   <h2 className="mt-6 font-display text-2xl font-medium text-forest">Thank You</h2>
                   <p className="mt-3 max-w-md text-sm leading-relaxed text-muted">
-                    Thank you for your enquiry. This form is currently in demo mode, so your
-                    message has not been transmitted yet — it will be delivered once connected to
-                    a live backend or form service.
+                    Thank you for your enquiry. Our team has received your message and will get
+                    back to you shortly.
                   </p>
                   <Button
                     to="/"
@@ -321,11 +363,7 @@ export default function Contact() {
                     </p>
                   )}
 
-                  <div className="mt-7 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
-                    <p className="max-w-sm text-xs leading-relaxed text-muted/70">
-                      This form is currently in demo mode — submissions are not yet sent to a live
-                      backend. It is ready to connect to your email service or CRM.
-                    </p>
+                  <div className="mt-7 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-end">
                     <Button type="submit" variant="primary" disabled={status === 'sending'}>
                       {status === 'sending' ? (
                         <>
